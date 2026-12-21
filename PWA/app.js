@@ -134,7 +134,48 @@ function entry(name, description, value, category, file) {
   if (value > 0 && page !== "cards") row.lastChild.className = "positive";
   $("#items").append(row);
 }
-function render() {
+let balanceFrame;
+let balancePulse;
+
+function showBalance(total, change) {
+  const element = $("#total");
+  // Попередня анімація не повинна перезаписати баланс після нового render().
+  cancelAnimationFrame(balanceFrame);
+  balancePulse?.cancel();
+
+  // При звичайному перегляді або вимкнених анімаціях одразу показуємо підсумок.
+  if (!change || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    element.textContent = money(total);
+    return;
+  }
+
+  // Суми зберігаємо в копійках. Анімація змінює лише текст на екрані.
+  const previous = total - change;
+  const start = performance.now();
+  const duration = 650;
+  element.textContent = money(previous);
+
+  // Світлі відтінки добре видно на темному фоні картки.
+  const color = change > 0 ? "#b8ffad" : "#ffb9ae";
+  balancePulse = element.animate(
+    [{ color: "white" }, { color, offset: 0.2 }, { color: "white" }],
+    800,
+  );
+
+  function tick(now) {
+    // Час визначає прогрес від 0 до 1 незалежно від частоти кадрів екрана.
+    const progress = Math.min(1, Math.max(0, (now - start) / duration));
+    // easeOutCubic спочатку швидко змінює цифри, а наприкінці сповільнюється.
+    const eased = 1 - (1 - progress) ** 3;
+    const current = Math.round(previous + change * eased);
+    element.textContent = money(progress === 1 ? total : current);
+    if (progress < 1) balanceFrame = requestAnimationFrame(tick);
+  }
+
+  balanceFrame = requestAnimationFrame(tick);
+}
+
+function render(balanceChange = 0) {
   const home = page === "home";
   document.querySelectorAll("nav button").forEach((btn) => {
     btn.removeAttribute("aria-current");
@@ -153,7 +194,7 @@ function render() {
     r.date.startsWith(localDate(period).slice(0, 7)),
   );
   const sum = (rows) => rows.reduce((a, r) => a + r.value, 0);
-  $("#total").textContent = money(opening[0] + opening[1] + sum(records));
+  showBalance(opening[0] + opening[1] + sum(records), home ? balanceChange : 0);
   $("#income").textContent = money(sum(monthly.filter((r) => r.value > 0)));
   const expenses = monthly.filter((r) => r.value < 0);
   $("#expense").textContent = money(-sum(expenses));
@@ -210,6 +251,12 @@ function navigate(to) {
 
 // Анімаційне повідомлення статусу
 let toastTimer;
+
+// Число задає тривалість вібрації в мс. У масиві імпульси чергуються з паузами.
+function haptic(pattern = 30) {
+  // Оператор ?. пропускає виклик, якщо браузер не підтримує вібрацію.
+  navigator.vibrate?.(pattern);
+}
 
 function showToast(message) {
   clearTimeout(toastTimer);
@@ -303,10 +350,14 @@ form.onsubmit = (e) => {
   tx.objectStore("transactions").add(record);
   $("#categories").inert = true;
   tx.onabort = () => {
+    // Два імпульси по 50 мс з паузою 60 мс означають помилку запису.
+    haptic([50, 60, 50]);
     $("#categories").inert = false;
     statusLine.textContent = "Не вдалося зберегти операцію";
   };
   tx.oncomplete = () => {
+    // Один короткий імпульс, коли IndexedDB підтвердила збереження.
+    haptic();
     showToast(record.category + " · " + money(record.value));
     $("#categories").inert = false;
     records = [record, ...records].sort((a, b) => b.date.localeCompare(a.date));
@@ -315,7 +366,8 @@ form.onsubmit = (e) => {
     $("#photo").textContent = "Додати чек";
     statusLine.textContent =
       "Збережено · " + record.category + " · " + money(record.value);
-    render();
+    // Передаємо суму для анімації лише після успішного запису в IndexedDB.
+    render(record.value);
   };
 };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
