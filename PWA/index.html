@@ -1,69 +1,125 @@
 <!doctype html>
 <html lang="uk">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10594f">
-  <title>Мої фінанси</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="finance-192.png">
-  <link rel="apple-touch-icon" href="finance-180.png">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
-</head>
-<body>
-  <header><div class="wrap">
-    <strong><i data-icon="logo"></i>Мої фінанси</strong>
-    <nav aria-label="Основна навігація">
-      <button data-page="home"><i data-icon="home"></i>Огляд</button>
-      <button data-page="history"><i data-icon="history"></i>Операції</button>
-      <button data-page="cards"><i data-icon="card"></i>Рахунки</button>
-      <button data-page="stats"><i data-icon="chart"></i>Аналітика</button>
-    </nav>
-    <small>Демо-дані</small>
-  </div></header>
-  <main class="wrap">
-    <div class="row title">
-      <h1>Огляд</h1>
-      <div class="period">
-        <button id="prev" aria-label="Попередній місяць">‹</button>
-        <span id="month"></span>
-        <button id="next" aria-label="Наступний місяць">›</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#10594f" />
+    <title>Мої фінанси</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="finance-192.png" />
+    <link rel="apple-touch-icon" href="finance-180.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <strong><i data-icon="logo"></i>Мої фінанси</strong>
+        <nav aria-label="Основна навігація">
+          <button data-page="home"><i data-icon="home"></i>Огляд</button>
+          <button data-page="history">
+            <i data-icon="history"></i>Операції
+          </button>
+          <button data-page="cards"><i data-icon="card"></i>Рахунки</button>
+          <button data-page="stats"><i data-icon="chart"></i>Аналітика</button>
+        </nav>
+        <small>Демо-дані</small>
       </div>
+    </header>
+    <main class="wrap">
+      <div class="row title">
+        <h1>Огляд</h1>
+        <div class="period">
+          <button id="prev" aria-label="Попередній місяць">‹</button>
+          <span id="month"></span>
+          <button id="next" aria-label="Наступний місяць">›</button>
+        </div>
+      </div>
+      <div class="grid">
+        <section id="balance">
+          <svg id="waves" viewBox="0 0 400 230" aria-hidden="true"></svg>
+          Загальний баланс
+          <div id="total"></div>
+          <div class="summary">
+            <div><i data-icon="down"></i>Доходи<b id="income"></b></div>
+            <div><i data-icon="up"></i>Витрати<b id="expense"></b></div>
+          </div>
+        </section>
+        <form id="quick">
+          <h2>Швидка операція</h2>
+          <div class="switch">
+            <label
+              ><input
+                type="radio"
+                name="type"
+                value="expense"
+                checked
+              />Витрата</label
+            >
+            <label
+              ><input type="radio" name="type" value="income" />Дохід</label
+            >
+          </div>
+          <label class="amount"
+            ><input
+              id="amount"
+              aria-label="Сума"
+              placeholder="0,00"
+              inputmode="decimal"
+              required
+              pattern="[0-9]+([.,][0-9]{1,2})?"
+            />₴</label
+          >
+          <div class="account">
+            <i data-icon="card"></i
+            ><select id="account" aria-label="Рахунок"></select>
+          </div>
+          <div class="extras">
+            <label
+              ><i data-icon="calendar"></i
+              ><input id="date" type="date" required aria-label="Дата"
+            /></label>
+            <label
+              ><i data-icon="camera"></i><span id="photo">Додати чек</span
+              ><input
+                type="file"
+                id="file"
+                aria-label="Фото чека"
+                accept="image/*"
+                capture="environment"
+            /></label>
+          </div>
+          <input
+            id="comment"
+            placeholder="Коментар (необов’язково)"
+            aria-label="Коментар"
+            maxlength="100"
+          />
+          <h3>Категорія</h3>
+          <div id="categories"></div>
+          <p role="status">Натисніть категорію, щоб зберегти</p>
+        </form>
+        <section id="list">
+          <div class="row">
+            <h2>Останні операції</h2>
+            <button id="more">Усі операції →</button>
+          </div>
+          <div id="items"></div>
+        </section>
+      </div>
+    </main>
+    <dialog>
+      <button aria-label="Закрити" onclick="this.parentElement.close()">
+        ×</button
+      ><img alt="Фото чека" />
+    </dialog>
+    <!--анімаційне вікно статусу-->
+    <div id="toast" role="status" aria-live="polite">
+      <span id="toast-icon">✓</span>
+      <span id="toast-message"></span>
     </div>
-    <div class="grid">
-      <section id="balance">
-        <svg id="waves" viewBox="0 0 400 230" aria-hidden="true"></svg>
-        Загальний баланс
-        <div id="total"></div>
-        <div class="summary">
-          <div><i data-icon="down"></i>Доходи<b id="income"></b></div>
-          <div><i data-icon="up"></i>Витрати<b id="expense"></b></div>
-        </div>
-      </section>
-      <form id="quick">
-        <h2>Швидка операція</h2>
-        <div class="switch">
-          <label><input type="radio" name="type" value="expense" checked>Витрата</label>
-          <label><input type="radio" name="type" value="income">Дохід</label>
-        </div>
-        <label class="amount"><input id="amount" aria-label="Сума" placeholder="0,00" inputmode="decimal" required pattern="[0-9]+([.,][0-9]{1,2})?">₴</label>
-        <div class="account"><i data-icon="card"></i><select id="account" aria-label="Рахунок"></select></div>
-        <div class="extras">
-          <label><i data-icon="calendar"></i><input id="date" type="date" required aria-label="Дата"></label>
-          <label><i data-icon="camera"></i><span id="photo">Додати чек</span><input type="file" id="file" aria-label="Фото чека" accept="image/*" capture="environment"></label>
-        </div>
-        <input id="comment" placeholder="Коментар (необов’язково)" aria-label="Коментар" maxlength="100">
-        <h3>Категорія</h3>
-        <div id="categories"></div>
-        <p role="status">Натисніть категорію, щоб зберегти</p>
-      </form>
-      <section id="list">
-        <div class="row"><h2>Останні операції</h2><button id="more">Усі операції →</button></div>
-        <div id="items"></div>
-      </section>
-    </div>
-  </main>
-  <dialog><button aria-label="Закрити" onclick="this.parentElement.close()">×</button><img alt="Фото чека"></dialog>
-</body>
+  </body>
 </html>

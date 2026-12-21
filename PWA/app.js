@@ -207,6 +207,21 @@ function navigate(to) {
   render();
   window.scrollTo(0, 0);
 }
+
+// Анімаційне повідомлення статусу
+let toastTimer;
+
+function showToast(message) {
+  clearTimeout(toastTimer);
+
+  $("#toast-message").textContent = message;
+  $("#toast").classList.add("show");
+
+  toastTimer = setTimeout(() => {
+    $("#toast").classList.remove("show");
+  }, 2500);
+}
+
 document
   .querySelectorAll("nav button")
   .forEach((btn) => (btn.onclick = () => navigate(btn.dataset.page)));
@@ -292,6 +307,7 @@ form.onsubmit = (e) => {
     statusLine.textContent = "Не вдалося зберегти операцію";
   };
   tx.oncomplete = () => {
+    showToast(record.category + " · " + money(record.value));
     $("#categories").inert = false;
     records = [record, ...records].sort((a, b) => b.date.localeCompare(a.date));
     period = new Date(record.date.slice(0, 7) + "-01T12:00");
