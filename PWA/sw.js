@@ -1,8 +1,13 @@
-const CACHE_NAME = "finance-v5";
+const CACHE_NAME = "finance-v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./app.js",
+  "./js/accounts.js",
+  "./js/categories.js",
+  "./js/db.js",
+  "./js/transactions.js",
+  "./js/ui.js",
   "./styles.css",
   "./finance-180.png",
   "./finance-192.png",

@@ -571,3 +571,19 @@ dialog button {
         padding: 18px 0
     }
 }
+
+button.entry { width:100%; text-align:left; }
+.entry span { overflow-wrap:anywhere; min-width:0; }
+#editor { padding:0; width:min(400px,92vw); color:inherit; }
+#editor::backdrop { background:#08262480; }
+#cardForm { display:grid; gap:12px; padding:22px; }
+#cardForm label { display:grid; gap:5px; }
+#cardForm input, #cardForm select {
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:16px;
+    padding:10px;
+}
+#cardForm button, #addCard { font-size:15px; padding:10px; color:var(--green); }
+#cardForm button[name=save] { background:var(--green); color:white; border-radius:10px; }
+#error { color:#ad3030; }

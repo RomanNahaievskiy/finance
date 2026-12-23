@@ -41,7 +41,7 @@
       <div class="grid">
         <section id="balance">
           <svg id="waves" viewBox="0 0 400 230" aria-hidden="true"></svg>
-          Загальний баланс
+          Баланс у вибраній валюті
           <div id="total"></div>
           <div class="summary">
             <div><i data-icon="down"></i>Доходи<b id="income"></b></div>
@@ -71,7 +71,7 @@
               inputmode="decimal"
               required
               pattern="[0-9]+([.,][0-9]{1,2})?"
-            />₴</label
+            /><span id="symbol">₴</span></label
           >
           <div class="account">
             <i data-icon="card"></i
@@ -105,6 +105,8 @@
         <section id="list">
           <div class="row">
             <h2>Останні операції</h2>
+            <button hidden id="addCard">+ Додати рахунок</button>
+            <select hidden id="currency" aria-label="Валюта статистики"></select>
             <button id="more">Усі операції →</button>
           </div>
           <div id="items"></div>
@@ -121,5 +123,22 @@
       <span id="toast-icon">✓</span>
       <span id="toast-message"></span>
     </div>
+  <dialog id="editor" aria-labelledby="editorTitle">
+      <form id="cardForm">
+        <h2 id="editorTitle"></h2>
+        <label>Назва<input name="title" maxlength="45" required autofocus /></label>
+        <label>Група<select name="bucket">
+          <option value="spending">Поточні картки</option>
+          <option value="savings">Мої заощадження</option>
+        </select></label>
+        <label>Валюта<select name="unit"><option>UAH</option><option>USD</option><option>EUR</option></select></label>
+        <small hidden id="locked">Валюту рахунку з операціями змінити неможливо.</small>
+        <label>Поточний баланс<input name="balance" required inputmode="decimal" /></label>
+        <small>Коригування балансу не змінює доходи й витрати в історії.</small>
+        <div id="error" role="alert"></div>
+        <div class="row"><button type="button" id="cancel">Скасувати</button>
+          <button name="save">Зберегти</button></div>
+      </form>
+    </dialog>
   </body>
 </html>
